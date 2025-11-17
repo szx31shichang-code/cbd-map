@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>济南CBD 酒吧 / 咖啡 点位地图（静态经纬度版）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    #map {
+      height: 100%;
+      width: 100%;
+    }
+    /* 点位名称标签样式 */
+    .bar-label {
+      font-size: 10px;
+      color: #333;
+      background: rgba(255, 255, 255, 0.7);
+      border: none;
+      box-shadow: none;
+      padding: 1px 3px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // —— 全部点位：纬度 lat，经度 lon（来自你提供的高德 URL）——
+    const points = [
+      { name: "My Cafe Bar 铭洋咖啡", lat: 36.663962, lon: 117.109166 },
+      { name: "Hazel Bar", lat: 36.670842, lon: 117.098454 },
+      { name: "绽放酒廊 Extreme Bloom Bar", lat: 36.667515, lon: 117.104953 },
+      { name: "BUFFCAT巴夫猫小酒馆(济南CBD店)", lat: 36.681229, lon: 117.118376 },
+      { name: "Aurr", lat: 36.670170, lon: 117.099023 },
+      { name: "VISION SKY高空餐厅&Bar", lat: 36.676125, lon: 117.098875 },
+      { name: "树洞酒吧", lat: 36.670989, lon: 117.09689700000001 },
+      { name: "济南茄社Cigarsociety", lat: 36.669359, lon: 117.10962 },
+      { name: "云酉酒馆(万科大都会店)", lat: 36.667494, lon: 117.10659800000002 },
+      { name: "云酉酒馆(奥体龙湖天街店)", lat: 36.667659, lon: 117.11008900000002 },
+      { name: "BostonWhisky", lat: 36.668325, lon: 117.10772500000002 },
+      { name: "BINGO", lat: 36.667624, lon: 117.10959600000001 },
+      { name: "绿皮书酒馆", lat: 36.671075, lon: 117.097075 },
+      { name: "西施雀酒吧", lat: 36.661685, lon: 117.09959700000002 },
+      { name: "漫酌slowdown酒吧", lat: 36.669932, lon: 117.09871099999998 },
+      { name: "SAINT酒吧", lat: 36.671342, lon: 117.09834699999999 },
+      { name: "烛烁Jusure bar", lat: 36.660987, lon: 117.099646 },
+      { name: "方修coffee", lat: 36.667797, lon: 117.10621300000003 },
+      { name: "HORSE HOUSE马厩bar", lat: 36.654234, lon: 117.10113000000001 },
+      { name: "Major R&B Bar", lat: 36.6606, lon: 117.09977100000003 },
+      { name: "野路子白咖夜酒", lat: 36.677885, lon: 117.107633 },
+      { name: "万象天空Mix Sky Pub", lat: 36.65802, lon: 117.09948800000001 },
+      { name: "夢.Dream bar", lat: 36.67642, lon: 117.09843799999999 },
+      { name: "BAC HOMEBAR", lat: 36.670356, lon: 117.105463 },
+      { name: "闲愉·Tipsy小酒馆", lat: 36.661175, lon: 117.09958599999999 },
+      { name: "顶流·主人樣·互动娱乐CLUB", lat: 36.668139, lon: 117.09714200000002 },
+      { name: "小石榴酒馆(万象城店)", lat: 36.66166, lon: 117.10107499999998 },
+      { name: "小酒窝", lat: 36.672356, lon: 117.10682500000001 },
+      { name: "西楼", lat: 36.654569, lon: 117.10098600000003 },
+      { name: "故酿鲜啤(绿地中央公馆店)", lat: 36.672711, lon: 117.10758399999997 },
+      { name: "凌bar", lat: 36.663948, lon: 117.10959600000001 },
+      { name: "集结号球迷俱乐部", lat: 36.672939, lon: 117.10960799999998 },
+      { name: "青岛啤酒鲜酒吧(中央商务区店)", lat: 36.676325, lon: 117.10512499999999 },
+      { name: "醉氧home bar", lat: 36.676218, lon: 117.09842500000002 },
+      { name: "平政法国生蚝bar", lat: 36.673638, lon: 117.09825799999999 },
+      { name: "吉咖CAFE&BAR", lat: 36.654238, lon: 117.09993600000001 },
+      { name: "工大精酿鲜啤&泉城飞鸿(万象城店)", lat: 36.661175, lon: 117.09958599999999 },
+      { name: "故酿鲜啤(拉菲公馆店)", lat: 36.654222, lon: 117.10013600000002 },
+      { name: "青岛啤酒鲜啤吧(昆仑御七区店)", lat: 36.67151, lon: 117.09573499999999 },
+      { name: "青岛啤酒鲜酒吧(丁家嵘汇花园店)", lat: 36.674017, lon: 117.112012 },
+      { name: "泰山原浆啤酒(龙湖天街店)", lat: 36.666478, lon: 117.10868600000003 },
+      { name: "Liar's Bar", lat: 36.665542, lon: 117.108646 },
+    ];
+
+    // —— 全局微调：修正底图与高德坐标的系统性偏差 ——
+    // 你反馈“整体偏东约 500 米”，所以经度统一向西约 0.0056°
+    const OFFSET_LON = -0.0056;  // 往西 ≈ 500m
+    const OFFSET_LAT = 0.0;      // 暂不调整南北方向
+
+    // 初始化地图，放在济南 CBD 大致中心
+    const map = L.map('map').setView([36.668, 117.105], 14);
+
+    // 灰白底图（Carto light_all）
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      subdomains: 'abcd',
+      maxZoom: 19
+    }).addTo(map);
+
+    const markers = [];
+
+    points.forEach(p => {
+      if (!p.lat || !p.lon) return;
+
+      // 应用偏移
+      const adjLat = p.lat + OFFSET_LAT;
+      const adjLon = p.lon + OFFSET_LON;
+
+      const m = L.circleMarker([adjLat, adjLon], {
+        radius: 4,
+        color: '#333',
+        fillColor: '#333',
+        fillOpacity: 0.9,
+      }).addTo(map);
+
+      // 始终显示名称
+      m.bindTooltip(p.name, {
+        permanent: true,
+        direction: 'top',
+        offset: [0, -6],
+        className: 'bar-label'
+      });
+
+      markers.push(m);
+    });
+
+    // 自动缩放到能看到所有点
+    if (markers.length > 0) {
+      const group = L.featureGroup(markers);
+      map.fitBounds(group.getBounds().pad(0.15));
+    }
+  </script>
+</body>
+</html>
